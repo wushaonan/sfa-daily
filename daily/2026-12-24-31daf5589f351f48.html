@@ -1,0 +1,161 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+ <title>动销域 · 巡检日报</title><style>*{box-sizing:border-box}
+body{margin:0;background:var(--background,#fff);color:var(--foreground,#172d39);font:15px/1.5 var(--font-sans,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+main{container-type:inline-size}
+body.local{background:#eef2f3;padding:24px 16px 38px}
+.local main{max-width:760px;margin:auto}
+nav{display:flex;gap:5px;padding:4px;background:var(--muted,#e1e9e9);border-radius:var(--radius,14px);margin-bottom:12px}
+label{border-radius:var(--radius,11px);flex:1;text-align:center;font-size:15px;line-height:44px;font-weight:600;cursor:pointer;color:var(--muted-foreground,#485969)}
+label:hover{background:var(--accent,#e6f3f1);color:var(--accent-foreground,#154345)}
+.period{position:absolute;opacity:0;width:1px;height:1px;clip-path:inset(50%)}
+#p-daily:checked~nav [for=p-daily],#p-weekly:checked~nav [for=p-weekly],#p-monthly:checked~nav [for=p-monthly]{background:var(--card,#fff);color:var(--card-foreground,#122f36);box-shadow:0 2px 4px #121b260b}
+#p-daily:focus-visible~nav [for=p-daily],#p-weekly:focus-visible~nav [for=p-weekly],#p-monthly:focus-visible~nav [for=p-monthly],summary:focus-visible,button:focus-visible{outline:3px solid var(--ring,#297fb8);outline-offset:1px}
+article{--dark:#073839;--medium:#105954;--mint:#a2f4d4;--ink:#122f37;--accent:#076759;--tint:#e8f5f0;--stroke:#dee8e8;--sub:#526775;--fg:#29434d;--pad:clamp(17px,4.7cqw,32px);--scale:clamp(14px,3.3cqw,16px);display:none;font:var(--scale)/1.56 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:#fff;color:var(--ink);border-radius:var(--radius,18px);overflow:hidden}
+.weekly{--dark:#142e50;--medium:#20537c;--mint:#bce6ff;--accent:#185581;--tint:#eaf3fb}
+.monthly{--dark:#25274f;--medium:#4a427c;--mint:#e1d8ff;--accent:#54468c;--tint:#f0eefb}
+.local article{box-shadow:0 9px 38px #152c3910,0 1px 4px #152c3909}
+#p-daily:checked~.daily,#p-weekly:checked~.weekly,#p-monthly:checked~.monthly,.paper article{display:block}
+.paper article{border-radius:0}
+h1,h2,h3,p{margin:0}
+header{position:relative;isolation:isolate;overflow:hidden;padding:21px var(--pad) 17px;color:white;background:linear-gradient(105deg,var(--dark),var(--medium))}
+.rings{position:absolute;width:55%;right:-4%;top:-8%;color:var(--mint);z-index:-1;mask-image:linear-gradient(205deg,#000,transparent 83%)}
+.mast,.brand,.title,.finding,.measure,.credit,.trace,.legend,.legend span{display:flex;align-items:center;gap:8px}
+.mast,.credit,.trace,.finding,.legend{justify-content:space-between}
+.brand{font-size:16px;letter-spacing:.05em;font-weight:640}
+.logo{color:var(--dark);background:var(--mint);display:grid;place-items:center;width:29px;height:29px;border-radius:9px}
+.sample{font-size:12px;font-weight:550;letter-spacing:.1em;color:#fff;padding:2px 9px;border-radius:6px;background:var(--dark);border:1px solid #ffffff55}
+.time{font-size:13px;color:#e3eeef;margin-top:18px;letter-spacing:.025em}
+.time span{margin-left:3px;font-size:12px}
+h1{font-size:clamp(22px,6.05cqw,36px);letter-spacing:-.04em;line-height:1.33;margin:5px 0;font-weight:660;text-wrap:balance}
+em{color:var(--mint);margin-inline:.17em;font-style:normal;font-weight:720}
+h1 em:first-child{margin-left:0}
+header p{color:#e6f2f4;font-size:var(--scale);text-wrap:pretty}
+.stats{margin-top:17px;padding-top:13px;border-top:1px solid #ffffff40;display:flex}
+.stats div{font-size:12px;line-height:1.17;flex:1}
+.stats div+div{border-left:1px solid #ffffff35;padding-left:5%}
+.stats b{font-size:clamp(22px,5.8cqw,30px);letter-spacing:-.025em;color:#fff;font-weight:630}
+.stats span{display:block;color:#e2eff2;margin-top:6px;font-size:13px}
+section,footer{margin-inline:var(--pad);padding-block:18px}
+section+section{border-top:1px solid var(--stroke)}
+.title{margin-bottom:12px;color:var(--accent)}
+h2{flex:1;color:var(--ink);font-size:clamp(17px,3.8cqw,20px);line-height:1.3;letter-spacing:-.02em;font-weight:650}
+.sub,.note,footer,.tech{font-size:clamp(12px,2.86cqw,14px);color:var(--sub)}
+.sub{letter-spacing:.01em}
+.finding{margin-bottom:5px}
+.finding strong:before{content:"";background:#df6933;width:8px;height:8px;margin-right:8px;border-radius:50%;display:inline-block;vertical-align:2px}
+.finding strong,.advice strong{font-size:clamp(15px,3.55cqw,17px);font-weight:650}
+.finding>span,.hot{color:#a83c16;font-weight:650}
+.incident p,.advice p{color:var(--fg);text-wrap:pretty}
+.trace{padding:10px 12px;margin-top:12px;border-radius:10px;border:1px solid var(--stroke);background:#f7fafb;font-size:13px}
+.trace code{display:block;overflow-wrap:anywhere;user-select:all;font-size:13px}
+.trace button{font:inherit;color:var(--accent);font-weight:600;background:white;border:1px solid #cddadf;border-radius:9px;padding:0 10px;min-height:44px;min-width:65px;cursor:pointer}
+.trace button:hover{background:var(--tint)}
+.tech{overflow-wrap:anywhere}
+.grid{font-size:var(--scale);margin-inline:-6px}
+.row{min-height:44px;position:relative;display:grid;align-items:center;padding:0 19px 0 6px;grid-template-columns:1.52fr .83fr .75fr .75fr 1fr 1.41fr;text-align:center;list-style:none;font-weight:490}
+.row>*:first-child{text-align:left}
+.row>span:last-of-type{text-align:right}
+.row+.row,.grid details,.grid details+.row{border-top:1px solid #e6eded}
+.row b{font-weight:600}
+.row .pending,.pending{color:#93500c;font-weight:630}
+.row.warn{background:#fff5ed;border-radius:7px}
+.row.warn,.row.warn+*{border-top-color:transparent}
+.labels{min-height:30px;font-size:clamp(12px,2.85cqw,14px);color:var(--sub);font-weight:530}
+.row.labels+details{border:0}
+.module{display:flex;gap:7px;align-items:center;font-weight:580}
+.module svg{color:var(--accent)}
+.warn .module svg{color:#b64619}
+.ok small{font-size:inherit;color:var(--sub)}
+.compact .row{padding-right:6px;min-height:37px}
+.compact .row.labels{min-height:28px}
+summary{cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary:hover,details[open]>summary{background:var(--tint);border-radius:6px}
+summary>svg{position:absolute;right:0;color:#718690}
+details[open] summary>svg{transform:rotate(90deg)}
+.joblist{background:#f8fafb;padding:9px 10px;border-radius:0 0 8px 8px;font-size:clamp(13px,3.25cqw,15px)}
+h3{font-size:inherit;margin:2px 0 9px;font-weight:650}
+h3 span{font-weight:450;color:var(--sub)}
+.job{padding:8px 0;border-top:1px solid var(--stroke);display:grid;align-items:center;grid-template-columns:1fr 5.5em 5em;text-align:right;line-height:1.4;color:var(--fg)}
+.job>span:first-child{text-align:left}
+.note{margin-top:9px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;color:var(--sub);font-size:12px}
+.week div{background:#f3f6f8;padding:6px 0;border-radius:8px}
+.week strong{font-size:18px;display:block}
+.week small{font-size:12px}
+.week .recorded,.legend .in,.month .in{background:var(--accent);color:white}
+.week .ongoing{background:var(--tint);color:var(--accent);outline:1px solid #8fb4cf;outline-offset:-1px}
+.month{display:grid;grid-template-columns:repeat(31,1fr);gap:3px;margin:18px 0 8px}
+.month i{display:block;background:#ecf0f4;border-radius:2px;height:27px}
+.legend{font-size:12px;color:var(--sub);flex-wrap:wrap}
+.legend span{gap:5px}
+.legend i{width:9px;height:9px;border-radius:2px}
+.month .empty,.legend .empty{background:repeating-linear-gradient(135deg,#c0cad6 0,#c0cad6 2px,#eef2f6 2px,#eef2f6 4px)}
+.month .now,.legend .now{border:1px solid var(--accent);background:var(--mint)}
+.advice{margin-inline:calc(var(--pad) - 3px);border:none;border-radius:12px;background:var(--tint);padding:16px 17px}
+.advice .title{margin-bottom:8px}
+.advice h2{color:var(--accent);font-size:14px}
+.advice p{margin-top:3px}
+.measure{gap:14px;margin-bottom:5px}
+.measure strong{color:var(--ink)}
+.credit{font-size:12px;border-top:1px solid var(--stroke);margin-top:12px;padding-top:11px}
+@container(max-width:408px){
+ .row{grid-template-columns:1.41fr .7fr .66fr .66fr .93fr 1.42fr;font-size:13px}
+ .labels{font-size:12px}
+ .module{gap:4px}
+ .module svg{width:14px}
+ .time{font-size:12px}
+ .stats div+div{padding-left:4%}
+}
+@container(max-width:362px){
+ .module svg{display:none}
+ .row{font-size:12px;padding-left:3px;grid-template-columns:1.23fr .7fr .66fr .66fr 1fr 1.5fr}
+ .title{gap:5px}
+ .sub{font-size:12px}
+ .measure{gap:8px}
+ .stats span{font-size:12px}
+}
+@media(max-width:540px){body.local{padding:8px}}
+@media print{body.local{background:#fff;padding:0}.local main{max-width:none}nav,.trace button{display:none}.local article{box-shadow:none}section,.row,.job{break-inside:avoid}*{print-color-adjust:exact}}
+
+.row.total{color:var(--accent);font-weight:660;border-top:1px solid var(--stroke);background:var(--tint);border-radius:6px}
+</style></head><body class="paper">
+ <main><article class="daily" id="daily-page" aria-label="巡检日报"><header><svg viewBox="0 0 240 190" aria-hidden="true" class="rings" fill="none"><ellipse cx="190" cy="45" rx="30" ry="26" transform="rotate(0 190 45)" stroke="currentColor" opacity="0.32"/><ellipse cx="190" cy="45" rx="37" ry="31" transform="rotate(4 190 45)" stroke="currentColor" opacity="0.309"/><ellipse cx="190" cy="45" rx="44" ry="36" transform="rotate(8 190 45)" stroke="currentColor" opacity="0.298"/><ellipse cx="190" cy="45" rx="51" ry="41" transform="rotate(12 190 45)" stroke="currentColor" opacity="0.28700000000000003"/><ellipse cx="190" cy="45" rx="58" ry="46" transform="rotate(16 190 45)" stroke="currentColor" opacity="0.276"/><ellipse cx="190" cy="45" rx="65" ry="51" transform="rotate(20 190 45)" stroke="currentColor" opacity="0.265"/><ellipse cx="190" cy="45" rx="72" ry="56" transform="rotate(24 190 45)" stroke="currentColor" opacity="0.254"/><ellipse cx="190" cy="45" rx="79" ry="61" transform="rotate(28 190 45)" stroke="currentColor" opacity="0.243"/><ellipse cx="190" cy="45" rx="86" ry="66" transform="rotate(32 190 45)" stroke="currentColor" opacity="0.232"/><ellipse cx="190" cy="45" rx="93" ry="71" transform="rotate(36 190 45)" stroke="currentColor" opacity="0.22100000000000003"/><ellipse cx="190" cy="45" rx="100" ry="76" transform="rotate(40 190 45)" stroke="currentColor" opacity="0.21000000000000002"/><ellipse cx="190" cy="45" rx="107" ry="81" transform="rotate(44 190 45)" stroke="currentColor" opacity="0.199"/><ellipse cx="190" cy="45" rx="114" ry="86" transform="rotate(48 190 45)" stroke="currentColor" opacity="0.188"/><ellipse cx="190" cy="45" rx="121" ry="91" transform="rotate(52 190 45)" stroke="currentColor" opacity="0.17700000000000002"/><ellipse cx="190" cy="45" rx="128" ry="96" transform="rotate(56 190 45)" stroke="currentColor" opacity="0.166"/><ellipse cx="190" cy="45" rx="135" ry="101" transform="rotate(60 190 45)" stroke="currentColor" opacity="0.15500000000000003"/><ellipse cx="190" cy="45" rx="142" ry="106" transform="rotate(64 190 45)" stroke="currentColor" opacity="0.14400000000000002"/></svg><div class="mast"><div class="brand"><span class="logo"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg></span>动销域巡检日报</div><span class="sample">部分完成</span></div>
+   <div class="time">2026.12.24　00:00 – 23:59:59 <span>北京时间</span></div>
+   <h1>未发现需跟进的业务报错</h1><p>覆盖范围内未识别到可明确归属的业务报错。</p>
+   <div class="stats"><div><b>13</b> 个<span>已核对服务</span></div><div><b>624</b> 个<span>完成时段</span></div><div><b>11,647</b> 条<span>待归属日志</span></div></div></header>
+ <section class="incident"><div class="title"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18ZM12 7v5l4 2"/></svg><h2>报错分析</h2></div><div class="finding"><strong><i></i>未发现需跟进的业务报错</strong></div><p>已核对范围内未识别到可明确归属的业务报错。</p></section><section class="matrix"><div class="title"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"/></svg><h2>模块日志与任务</h2><span class="sub">点模块查看任务明细</span></div>
+   <div class="grid ">
+   <div class="row labels"><span>业务模块</span><span>报错</span><span>启用</span><span>停用</span><span>待匹配</span><span>成功 / 计划</span></div><details><summary class="row "><span class="module"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3L4 8Zm5 2V6a3 3 0 0 1 6 0v4"/></svg>导购</span>
+   <b class="">0</b>
+   <span>0</span><span>0</span><span class="pending">9</span>
+   <span class="ok">0<small> / 0</small></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></summary>
+ <div class="joblist"><h3>导购 · 9 个任务　<span>当前无执行记录</span></h3><div class="job"><span>导购审核节点超时自动通过</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>导购结案单位主管超时通过</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>审核超时索引补偿</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>导购生效</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>导购合同状态更新</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>临促导购四要素验证</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>长促导购四要素验证</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>长促审核降级处理</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>长促日销量同步</span><span class="pending">待匹配</span><span>—</span></div></div></details><details><summary class="row "><span class="module"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4M2 12h20M8 8v8m4-8v8m4-8v8"/></svg>BD</span>
+   <b class="">0</b>
+   <span>0</span><span>0</span><span class="pending">12</span>
+   <span class="ok">0<small> / 0</small></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></summary>
+ <div class="joblist"><h3>BD · 12 个任务　<span>当前无执行记录</span></h3><div class="job"><span>合伙人审核超时自动通过</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>客户主任拜访及抄单异常提醒</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>月度盘点不达标扣罚</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>扫码会话补偿、抽帧重试与超时标记</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>组织工作流中的 BD 盘点达成核算</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>协访场次过期处理</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>回写铺货扫码稽核结果</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>到期订单冻结</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>上月订单提醒</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>合伙人超时未审处理</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>系统日审核和积压恢复</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>已关联拜访订单快速预审</span><span class="pending">待匹配</span><span>—</span></div></div></details><details><summary class="row "><span class="module"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v15H3zM3 12h18M9 5v7m6 0v8"/></svg>陈列</span>
+   <b class="">0</b>
+   <span>0</span><span>0</span><span class="pending">14</span>
+   <span class="ok">0<small> / 0</small></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></summary>
+ <div class="joblist"><h3>陈列 · 14 个任务　<span>当前无执行记录</span></h3><div class="job"><span>商企审核月底驳回</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>特陈额度发放</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>节点自动通过与逐单失败统计</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>总部及单位主管节点自动审核</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>陈列额度规则状态更新</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>特陈规则系统驳回</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>陈列待处理消息提醒</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>线下抽查截止处理</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>未发放标记处理</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>无规则陈列月底驳回</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>有规则陈列月底驳回</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>分公司额度源表生成</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>合伙人额度源表生成</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>额度生成及业务额度同步</span><span class="pending">待匹配</span><span>—</span></div></div></details><details><summary class="row "><span class="module"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v5h6l11 4V5L9 10H3zm5 5 2 6H6l-2-6M9 10v5"/></svg>推广</span>
+   <b class="">0</b>
+   <span>0</span><span>0</span><span class="pending">4</span>
+   <span class="ok">0<small> / 0</small></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></summary>
+ <div class="joblist"><h3>推广 · 4 个任务　<span>当前无执行记录</span></h3><div class="job"><span>试吃补贴自定义人群发放</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>展会客户线索跟进提醒</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>试吃申请额度消息补推</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>试吃常态组旺金币抵扣订单超时审核推送</span><span class="pending">待匹配</span><span>—</span></div></div></details><details><summary class="row "><span class="module"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM12 7v6l4 2"/></svg>临期售后</span>
+   <b class="">0</b>
+   <span>0</span><span>0</span><span class="pending">4</span>
+   <span class="ok">0<small> / 0</small></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></summary>
+ <div class="joblist"><h3>临期售后 · 4 个任务　<span>当前无执行记录</span></h3><div class="job"><span>月度临期售后自动关闭</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>临期补贴规则状态同步</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>临期售后推送 SFA 失败重试</span><span class="pending">待匹配</span><span>—</span></div><div class="job"><span>临期售后驳回通知</span><span class="pending">待匹配</span><span>—</span></div></div></details><div class="row "><span class="module"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c1 5 5 8 9 10 4-2 8-5 9-10V6L12 2ZM8 12l3 3 5-6"/></svg>窜货</span>
+   <b class="">0</b>
+   <span>—</span><span>—</span><span class="">—</span>
+   <span class="ok">—</span></div><details><summary class="row "><span class="module"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 14h6v6h-6zm-7-4v7h7m3-3V7h-7"/></svg>共用</span>
+   <b class="">—</b>
+   <span>0</span><span>0</span><span class="pending">1</span>
+   <span class="ok">—</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></summary>
+ <div class="joblist"><h3>共用 · 1 个任务　<span>当前无执行记录</span></h3><div class="job"><span>离岗员工审核人变更</span><span class="pending">待匹配</span><span>—</span></div></div></details><div class="row total"><span>合计</span><span>0</span><span>0</span><span>0</span><span>44</span><span>0 / 0</span></div></div>
+   <p class="note">共 44 个任务，待匹配的任务不计入漏跑。窜货暂未列出独立任务。</p></section>
+ <section class="advice"><div class="title"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5ZM9 8h6M9 12h6M9 16h3"/></svg><h2>结论与建议</h2></div><strong>继续按计划巡检</strong><p>本次未识别到需跟进的业务报错，保持日常核对。</p></section><footer><div class="measure"><strong>核查范围</strong><span>13 / 13 服务</span><span>624 / 624 时段</span></div>
+ <p>共用服务另有 11,647 条记录待归属，未计入报错。已按群反馈排除 1 类提示。本次覆盖不完整，未形成正常结论。</p>
+ <div class="credit"><span>阿寺　/　动销域</span><span>核对至 2026.12.25 08:30</span></div></footer></article></main></body></html>
